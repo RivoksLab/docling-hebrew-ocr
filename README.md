@@ -11,7 +11,9 @@ Docling's built-in engines and Hebrew: only Tesseract (`heb`) reads it. RapidOCR
 Hebrew model, EasyOCR ships a Hebrew character list but no Hebrew model, and Nemotron OCR
 has none either.
 
-> 0.1.0, the first release. Tested with Docling 2.148 on CPU (Linux).
+> 0.1.1. Tested with Docling 2.148 on CPU (Linux). Needs paddleocr-hebrew 0.1.2 or later, which
+> reads long lines better with `pipeline="line"` (it cuts lines of 80+ characters in two before
+> its attention head reads them).
 
 Using docling-hebrew-ocr in a project or product? We'd love to hear about it: [ronen@rivoklabs.com](mailto:ronen@rivoklabs.com).
 
@@ -94,7 +96,7 @@ on `max_image_side` (default 6000 px), which lowers the scale for very large pag
 - **Page coordinates:** boxes in PDF points, top-left origin, mapped back from the
   rendered image (including the crop offset in the region modes).
 - **Word cells** (with `emit_word_cells`) for Docling's table structure model.
-- **Confidence:** paddleocr-hebrew 0.1.0 reports no confidences. Every cell carries the
+- **Confidence:** paddleocr-hebrew reports no confidences. Every cell carries the
   constant `confidence` (1.0), and the page's `ocr_score` in Docling's confidence report
   is set to NaN (unknown), so Docling's quality grade does not count it.
 
