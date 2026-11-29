@@ -6,6 +6,7 @@ Hebrew documents, and for PDFs whose Hebrew text layer is broken (reversed, garb
 missing), with `OcrMode.FULL_PAGE`.
 How the models were built and how they score: the
 [Hebrew OCR article](https://rivoklabs.com/research/hebrew-ocr) by [Rivok Labs](https://rivoklabs.com).
+How they compare with 10 other free engines: the [Hebrew OCR benchmark](https://rivoklabs.com/research/hebrew-ocr-benchmark?ref=github).
 
 Docling's built-in engines and Hebrew: only Tesseract (`heb`) reads it. RapidOCR has no
 Hebrew model, EasyOCR ships a Hebrew character list but no Hebrew model, and Nemotron OCR
