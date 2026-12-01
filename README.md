@@ -1,36 +1,31 @@
 # docling-hebrew-ocr
 
-A Hebrew OCR engine for [Docling](https://github.com/docling-project/docling), backed by
-[paddleocr-hebrew](https://github.com/RivoksLab/paddleocr-hebrew). Use it for scanned
-Hebrew documents, and for PDFs whose Hebrew text layer is broken (reversed, garbled or
-missing), with `OcrMode.FULL_PAGE`.
-How the models were built and how they score: the
-[Hebrew OCR article](https://rivoklabs.com/research/hebrew-ocr) by [Rivok Labs](https://rivoklabs.com).
-How they compare with 10 other free engines: the [Hebrew OCR benchmark](https://rivoklabs.com/research/hebrew-ocr-benchmark?ref=github).
+docling-hebrew-ocr lets [Docling](https://github.com/docling-project/docling) read Hebrew.
+Docling turns PDFs and scans into Markdown and structured documents, but of its built-in
+OCR engines only Tesseract (`heb`) reads Hebrew: RapidOCR has no Hebrew model, EasyOCR
+ships a Hebrew character list but no Hebrew model, and Nemotron OCR has none either. This
+package adds a Hebrew engine backed by
+[paddleocr-hebrew](https://github.com/RivoksLab/paddleocr-hebrew).
 
-Docling's built-in engines and Hebrew: only Tesseract (`heb`) reads it. RapidOCR has no
-Hebrew model, EasyOCR ships a Hebrew character list but no Hebrew model, and Nemotron OCR
-has none either.
+It is for people who use Docling, or want to, and have scanned Hebrew documents, or PDFs
+whose Hebrew text layer is reversed, garbled or missing.
 
-> 0.1.1. Tested with Docling 2.148 on CPU (Linux). Needs paddleocr-hebrew 0.1.2 or later, which
-> reads long lines better with `pipeline="line"` (it cuts lines of 80+ characters in two before
-> its attention head reads them).
+On 34 scans of a 19th-century Hebrew newspaper, Docling with this engine found 83% of the
+numbers on the page, against 62% with Tesseract `heb+eng` (Ubuntu's models), and its word
+F1 was 81.2 against 70.3. Our fine-tuned Tesseract model, heb_rivok, comes close and is
+faster; see [Benchmark](#benchmark).
 
-Using docling-hebrew-ocr in a project or product? We'd love to hear about it: [ronen@rivoklabs.com](mailto:ronen@rivoklabs.com).
-
-## Install
+## Try it
 
 ```bash
 pip install docling-hebrew-ocr        # pulls docling and paddleocr-hebrew
 ```
 
-The models (about 190 MB) are downloaded from the Hugging Face Hub
-(`Rivok/paddleocr-hebrew`) into Docling's cache on first use, unless you point
-`models_dir` (or `$DOCLING_HEBREW_OCR_MODELS`) at a local copy. Files needed:
-`config.json`, `charset_v2f.txt`, `word-det/*`, `server-svtrv2/*` (plus `line-det/*`
-for `pipeline="line"`).
+```bash
+docling --allow-external-plugins --ocr-engine hebrew --ocr-mode full_page scan.pdf
+```
 
-## Use
+Or from Python:
 
 ```python
 from docling.datamodel.base_models import InputFormat
@@ -48,13 +43,23 @@ converter = DocumentConverter(format_options={
 print(converter.convert("scan.pdf").document.export_to_markdown())
 ```
 
-Command line:
+The models (about 190 MB) are downloaded from the Hugging Face Hub
+(`Rivok/paddleocr-hebrew`) into Docling's cache on first use, unless you point
+`models_dir` (or `$DOCLING_HEBREW_OCR_MODELS`) at a local copy. Files needed:
+`config.json`, `charset_v2f.txt`, `word-det/*`, `server-svtrv2/*` (plus `line-det/*`
+for `pipeline="line"`).
 
-```bash
-docling --allow-external-plugins --ocr-engine hebrew --ocr-mode full_page scan.pdf
-```
+Version 0.1.1, tested with Docling 2.148 on CPU (Linux). It needs paddleocr-hebrew 0.1.2
+or later, which reads long lines better with `pipeline="line"`.
 
-### Which mode
+Made by [Rivok Labs](https://rivoklabs.com/?ref=readme-docling). How the models were built and
+how they score: [the Hebrew OCR article](https://rivoklabs.com/research/hebrew-ocr?ref=readme-docling).
+How they compare with 10 other free engines:
+[the Hebrew OCR benchmark](https://rivoklabs.com/research/hebrew-ocr-benchmark?ref=readme-docling).
+Using it in a project or product? We'd love to hear about it:
+[ronen@rivoklabs.com](mailto:ronen@rivoklabs.com).
+
+## Which mode
 
 | input | mode | why |
 |---|---|---|
@@ -63,14 +68,14 @@ docling --allow-external-plugins --ocr-engine hebrew --ocr-mode full_page scan.p
 | born-digital PDF with a good text layer | Docling's default (`OcrMode.DEFAULT`) | the text layer is used; only bitmaps and regions with no text are OCR'd |
 
 In the default mode on a scan, Docling hands the engine one crop per layout region. That
-works, but the word detector then sees text at another scale than on the whole page and
+works, but the word detector then sees text at a different scale than on the whole page and
 reads a little worse, so prefer `FULL_PAGE` for scans.
 
 **Image files without DPI metadata** (most PNG scans) are taken by Docling as 72 dpi,
 so the default `scale=3.0` would triple them. Pass `scale=1.0` for such images, or rely
 on `max_image_side` (default 6000 px), which lowers the scale for very large pages.
 
-### Options
+## Options
 
 | option | default | meaning |
 |---|---|---|
@@ -85,7 +90,7 @@ on `max_image_side` (default 6000 px), which lowers the scale for very large pag
 | `lang` | `["heb", "eng"]` | validation only: `heb`, `eng`, `iso:he`, `iso:en`; anything else is an error |
 | `mode`, `scale`, `replace_broken_text_layer` | Docling's | as for every Docling OCR engine |
 
-## What the engine emits
+## What the engine gives Docling
 
 - **One `TextCell` per text line**, `from_ocr=True`, with the line's text in **logical
   order** (the order Hebrew is typed and stored; apply BiDi only to display it).
@@ -108,7 +113,9 @@ on `max_image_side` (default 6000 px), which lowers the scale for very large pag
   comes before the right one (83-93% of side-by-side block pairs on the HaZefira scans,
   with every OCR engine). Lines inside each block are in the right order. A fix belongs in
   Docling (an RTL option for the reading-order model), proposed in
-  [docling-project/docling#5238](https://github.com/docling-project/docling/issues/5238).
+  [docling-project/docling#5238](https://github.com/docling-project/docling/issues/5238). A fix,
+  an opt-in right-to-left option for that model, is in review:
+  [docling-project/docling#5242](https://github.com/docling-project/docling/pull/5242).
 - **Tables come out mirrored:** Docling numbers table columns from the left, so a Markdown
   table starts with the column a Hebrew reader reads last. The text inside each cell is in
   logical order (this engine feeds the table model words in reading order).
