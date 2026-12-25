@@ -49,7 +49,7 @@ The models (about 190 MB) are downloaded from the Hugging Face Hub
 `config.json`, `charset_v2f.txt`, `word-det/*`, `server-svtrv2/*` (plus `line-det/*`
 for `pipeline="line"`).
 
-Version 0.1.1, tested with Docling 2.148 on CPU (Linux). It needs paddleocr-hebrew 0.1.2
+Version 0.1.2, tested with Docling 2.148 on CPU (Linux). It needs paddleocr-hebrew 0.1.2
 or later, which reads long lines better with `pipeline="line"`.
 
 Made by [Rivok Labs](https://rivoklabs.com/?ref=readme-docling). How the models were built and
