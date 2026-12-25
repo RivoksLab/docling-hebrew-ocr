@@ -50,7 +50,7 @@ The models (about 190 MB) are downloaded from the Hugging Face Hub
 for `pipeline="line"`).
 
 Version 0.1.2, tested with Docling 2.148 on CPU (Linux). It needs paddleocr-hebrew 0.1.2
-or later, which reads long lines better with `pipeline="line"`.
+or a later 0.x, not version 2; 0.1.2 reads long lines better with `pipeline="line"`.
 
 Made by [Rivok Labs](https://rivoklabs.com/?ref=readme-docling). How the models were built and
 how they score: [the Hebrew OCR article](https://rivoklabs.com/research/hebrew-ocr?ref=readme-docling).
