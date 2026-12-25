@@ -9,7 +9,7 @@ repository-code: "https://github.com/RivoksLab/docling-hebrew-ocr"
 url: "https://pypi.org/project/docling-hebrew-ocr/"
 license: Apache-2.0
 version: "0.1.2"
-date-released: "2026-11-16"
+date-released: "2026-12-26"
 keywords:
   - Hebrew
   - OCR
